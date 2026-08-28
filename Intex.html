@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus Mood — Fresh Quality T-Shirts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFE7D6;
+    --paper-dim:#E4DAC4;
+    --ink:#1C1A16;
+    --ink-soft:#5B5548;
+    --mustard:#D9A62E;
+    --mustard-dark:#B5860F;
+    --stamp-red:#B94A3B;
+    --line:#1C1A16;
+    --white:#FFFCF5;
+    --radius:2px;
+    --shadow: 4px 4px 0 var(--ink);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Anton', sans-serif; text-transform:uppercase; letter-spacing:0.5px;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
+  :focus-visible{outline:3px solid var(--mustard-dark); outline-offset:2px;}
+
+  /* ---------- Header ---------- */
+  header.site{
+    padding:28px 20px 22px;
+    border-bottom:3px solid var(--ink);
+    background:
+      repeating-linear-gradient(135deg, rgba(28,26,22,0.035) 0 2px, transparent 2px 10px),
+      var(--paper);
+  }
+  .brand-row{display:flex; align-items:flex-start; justify-content:space-between; gap:16px;}
+  .brand-name{
+    font-size:clamp(2.4rem, 9vw, 3.6rem);
+    line-height:0.9;
+    margin:0;
+  }
+  .brand-name span{color:var(--stamp-red);}
+  .tagline{
+    margin:8px 0 0;
+    font-size:0.98rem;
+    color:var(--ink-soft);
+    max-width:34ch;
+  }
+  .locline{
+    margin:14px 0 0;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    display:flex; gap:14px; flex-wrap:wrap;
+  }
+  .locline b{color:var(--ink);}
+
+  /* ---------- Filter bar ---------- */
+  .filters{
+    position:sticky; top:0; z-index:20;
+    display:flex; gap:8px; overflow-x:auto;
+    padding:12px 20px;
+    background:var(--paper);
+    border-bottom:1px solid var(--ink);
+  }
+  .filters::-webkit-scrollbar{display:none;}
+  .filter-btn{
+    flex:0 0 auto;
+    border:2px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    padding:7px 16px;
+    border-radius:999px;
+    font-size:0.82rem;
+    font-weight:600;
+    letter-spacing:0.3px;
+    text-transform:uppercase;
+  }
+  .filter-btn.active{
+    background:var(--ink);
+    color:var(--paper);
+  }
+
+  /* ---------- Product grid ---------- */
+  main{padding:24px 20px 100px; max-width:1100px; margin:0 auto;}
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:22px;
+  }
+  @media(min-width:560px){ .grid{grid-template-columns:1fr 1fr;} }
+  @media(min-width:860px){ .grid{grid-template-columns:1fr 1fr 1fr;} }
+
+  .card{
+    background:var(--white);
+    border:2px solid var(--ink);
+    box-shadow:var(--shadow);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  .card-media{
+    position:relative;
+    aspect-ratio:1/1;
+    background:var(--paper-dim);
+    overflow:hidden;
+  }
+  .card-media img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    transition:transform .35s ease;
+  }
+  .card:hover .card-media img{ transform:scale(1.04); }
+  .price-tag{
+    position:absolute; top:10px; right:-8px;
+    background:var(--mustard);
+    color:var(--ink);
+    border:2px solid var(--ink);
+    padding:5px 12px 5px 16px;
+    font-size:0.95rem;
+    font-weight:700;
+    transform:rotate(4deg);
+    box-shadow:2px 2px 0 var(--ink);
+  }
+  .card-body{ padding:14px 14px 16px; display:flex; flex-direction:column; gap:10px; flex:1; }
+  .card-cat{ font-size:0.68rem; letter-spacing:1px; text-transform:uppercase; color:var(--ink-soft); }
+  .card-name{ font-size:1.02rem; font-weight:600; margin:0; line-height:1.25; flex:1; }
+  .add-btn{
+    border:2px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:10px 12px;
+    font-weight:700;
+    font-size:0.85rem;
+    letter-spacing:0.4px;
+    text-transform:uppercase;
+    transition:background .15s ease, color .15s ease;
+  }
+  .add-btn:active{ transform:translateY(1px); }
+  .add-btn.added{ background:var(--mustard-dark); border-color:var(--mustard-dark); color:var(--ink); }
+
+  /* ---------- Floating buttons ---------- */
+  .float-stack{
+    position:fixed; right:18px; bottom:18px; z-index:40;
+    display:flex; flex-direction:column; align-items:flex-end; gap:12px;
+  }
+  .cart-fab, .wa-fab{
+    width:58px; height:58px; border-radius:50%;
+    border:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:3px 3px 0 var(--ink);
+    font-size:1.4rem;
+    position:relative;
+  }
+  .cart-fab{ background:var(--ink); color:var(--paper); }
+  .wa-fab{ background:#3BA55C; color:#fff; text-decoration:none; }
+  .cart-count{
+    position:absolute; top:-8px; left:-8px;
+    background:var(--stamp-red); color:#fff;
+    border:2px solid var(--ink);
+    border-radius:50%;
+    min-width:24px; height:24px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.72rem; font-weight:700;
+    padding:0 2px;
+  }
+
+  /* ---------- Overlay / panels ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(28,26,22,0.55);
+    z-index:50; display:none;
+  }
+  .overlay.open{ display:block; }
+  .panel{
+    position:fixed; top:0; right:0; height:100%;
+    width:min(420px, 100%);
+    background:var(--paper);
+    border-left:3px solid var(--ink);
+    transform:translateX(100%);
+    transition:transform .28s ease;
+    z-index:60;
+    display:flex; flex-direction:column;
+  }
+  .panel.open{ transform:translateX(0); }
+  .panel-head{
+    padding:18px 18px 14px; border-bottom:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .panel-head h2{ margin:0; font-size:1.4rem; }
+  .close-btn{
+    border:2px solid var(--ink); background:var(--white);
+    width:34px; height:34px; font-size:1rem; font-weight:700;
+    line-height:1;
+  }
+  .panel-body{ flex:1; overflow-y:auto; padding:14px 18px; }
+  .panel-foot{ padding:16px 18px 20px; border-top:2px solid var(--ink); background:var(--paper); }
+
+  /* cart items */
+  .cart-item{ display:flex; gap:12px; padding:12px 0; border-bottom:1px dashed var(--ink-soft); }
+  .cart-item img{ width:64px; height:64px; object-fit:cover; border:2px solid var(--ink); flex:0 0 auto; }
+  .cart-item-info{ flex:1; display:flex; flex-direction:column; gap:6px; }
+  .cart-item-name{ font-size:0.9rem; font-weight:600; }
+  .qty-row{ display:flex; align-items:center; gap:10px; }
+  .qty-btn{
+    width:26px; height:26px; border:2px solid var(--ink); background:var(--white);
+    font-weight:700; line-height:1;
+  }
+  .qty-val{ min-width:18px; text-align:center; font-weight:600; }
+  .cart-item-sub{ font-size:0.85rem; }
+  .remove-link{
+    background:none; border:none; color:var(--stamp-red); font-size:0.78rem;
+    text-decoration:underline; padding:0; margin-left:auto;
+  }
+  .empty-note{ color:var(--ink-soft); font-size:0.9rem; padding:30px 0; text-align:center; }
+
+  .totals-row{ display:flex; justify-content:space-between; font-size:0.95rem; margin-bottom:6px; }
+  .totals-row.grand{ font-size:1.2rem; font-weight:700; border-top:2px solid var(--ink); padding-top:10px; margin-top:8px; }
+  .primary-btn{
+    width:100%; border:2px solid var(--ink); background:var(--stamp-red); color:#fff;
+    padding:13px; font-weight:700; letter-spacing:0.4px; text-transform:uppercase; font-size:0.9rem;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .primary-btn:disabled{ opacity:0.45; cursor:not-allowed; box-shadow:none; }
+  .primary-btn:active:not(:disabled){ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+
+  /* checkout form */
+  .field{ margin-bottom:14px; display:flex; flex-direction:column; gap:5px; }
+  .field label{ font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--ink-soft); font-weight:600; }
+  .field input, .field textarea{
+    border:2px solid var(--ink); background:var(--white); padding:10px 12px;
+    font-family:inherit; font-size:0.92rem; color:var(--ink); resize:vertical;
+  }
+  .field small{ color:var(--ink-soft); font-size:0.72rem; }
+
+  /* confirmation */
+  .confirm-icon{
+    width:64px; height:64px; border-radius:50%; background:var(--mustard);
+    border:2px solid var(--ink); display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem; margin:8px auto 16px;
+  }
+  .confirm-title{ text-align:center; font-size:1.3rem; margin:0 0 8px; }
+  .confirm-text{ text-align:center; color:var(--ink-soft); font-size:0.92rem; margin:0 0 20px; }
+  .wa-link-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background:#3BA55C; color:#fff; text-decoration:none; border:2px solid var(--ink);
+    padding:12px; font-weight:700; text-transform:uppercase; font-size:0.85rem;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+
+  footer{
+    border-top:3px solid var(--ink);
+    padding:26px 20px 90px;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  footer b{ color:var(--ink); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="brand-row">
+    <div>
+      <h1 class="brand-name display">Focus<br><span>Mood</span></h1>
+      <p class="tagline">Fresh quality t-shirts delivered to your door.</p>
+    </div>
+  </div>
+  <div class="locline">
+    <span>📍 <b>Upper Bazar, Ranchi, Jharkhand</b></span>
+    <span>📞 <b>6200263007</b></span>
+  </div>
+</header>
+
+<nav class="filters" id="filters"></nav>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="float-stack">
+  <a class="wa-fab" id="waFab" href="https://wa.me/916200263007" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">💬</a>
+  <button class="cart-fab" id="cartFab" aria-label="Open cart">
+    🛍️
+    <span class="cart-count" id="cartCount">0</span>
+  </button>
+</div>
+
+<footer>
+  <p><b>Focus Mood</b> · Upper Bazar, Ranchi, Jharkhand<br>
+  📞 6200263007 &nbsp;·&nbsp; ✉️ godakiyasoni935@gmail.com</p>
+  <p>Orders are confirmed by the shop over WhatsApp after you place them here.</p>
+</footer>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Cart panel -->
+<div class="panel" id="cartPanel" aria-hidden="true">
+  <div class="panel-head">
+    <h2 class="display">Your Cart</h2>
+    <button class="close-btn" id="closeCart">✕</button>
+  </div>
+  <div class="panel-body" id="cartBody"></div>
+  <div class="panel-foot">
+    <div class="totals-row grand">
+      <span>Total</span>
+      <span class="mono" id="cartTotal">₹0</span>
+    </div>
+    <button class="primary-btn" id="placeOrderBtn" style="margin-top:12px;" disabled>Place Order</button>
+  </div>
+</div>
+
+<!-- Checkout panel -->
+<div class="panel" id="checkoutPanel" aria-hidden="true">
+  <div class="panel-head">
+    <h2 class="display">Delivery Details</h2>
+    <button class="close-btn" id="closeCheckout">✕</button>
+  </div>
+  <div class="panel-body">
+    <form id="orderForm">
+      <div class="field">
+        <label for="custName">Name</label>
+        <input type="text" id="custName" name="name" required>
+      </div>
+      <div class="field">
+        <label for="custPhone">Phone number</label>
+        <input type="tel" id="custPhone" name="phone" required>
+      </div>
+      <div class="field">
+        <label for="custAddress">Delivery address</label>
+        <textarea id="custAddress" name="address" rows="3" required></textarea>
+      </div>
+      <div class="field">
+        <label for="custNote">Special instructions <small>(optional)</small></label>
+        <textarea id="custNote" name="instructions" rows="2"></textarea>
+      </div>
+      <input type="hidden" name="order_summary" id="orderSummary">
+      <input type="hidden" name="grand_total" id="grandTotalField">
+      <input type="hidden" name="_subject" value="New Focus Mood order">
+      <button type="submit" class="primary-btn" id="submitOrderBtn">Confirm Order</button>
+      <p id="formError" style="color:var(--stamp-red); font-size:0.82rem; margin-top:10px; display:none;">
+        Something went wrong sending your order. Please try again or message us on WhatsApp.
+      </p>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmation panel -->
+<div class="panel" id="confirmPanel" aria-hidden="true">
+  <div class="panel-head">
+    <h2 class="display">Order Placed</h2>
+    <button class="close-btn" id="closeConfirm">✕</button>
+  </div>
+  <div class="panel-body" style="padding-top:40px;">
+    <div class="confirm-icon">✓</div>
+    <p class="confirm-title display">Order placed!</p>
+    <p class="confirm-text">Focus Mood will contact you on WhatsApp to confirm your order.</p>
+    <a class="wa-link-btn" id="confirmWaLink" href="https://wa.me/916200263007" target="_blank" rel="noopener">
+      💬 Chat on WhatsApp
+    </a>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Config ---------------- */
+  const SHOP = {
+    name: "Focus Mood",
+    phone: "6200263007",
+    waNumber: "916200263007",
+    email: "godakiyasoni935@gmail.com",
+    formspreeEndpoint: "https://formspree.io/f/xoeqarrk"
+  };
+
+  const PRODUCTS = [
+    { id:1, name:"Colorful Face Art T-Shirt (180gsm)", price:700, category:"tshirts", img:"https://i.ibb.co/LdYspNbx/IMG-20260827-211556-734.jpg" },
+    { id:2, name:"Bloom After Ruin T-Shirt (180gsm)", price:700, category:"tshirts", img:"https://i.ibb.co/PZR4DPvp/IMG-20260827-211556-977.jpg" },
+    { id:3, name:"Surfing Mouse T-Shirt (180gsm)", price:700, category:"tshirts", img:"https://i.ibb.co/MxYsJx71/IMG-20260827-211556-993.jpg" },
+    { id:4, name:"Snow Leopard T-Shirt (180gsm)", price:700, category:"tshirts", img:"https://i.ibb.co/SDmx9xS8/IMG-20260827-211557-055.jpg" },
+    { id:5, name:"Floral Deer T-Shirt (180gsm)", price:700, category:"tshirts", img:"https://i.ibb.co/5xBpRfb3/IMG-20260827-211557-109.jpg" },
+    { id:6, name:"Eagle Wings T-Shirt (180gsm)", price:700, category:"tshirts", img:"https://i.ibb.co/9k7KbqCM/IMG-20260827-211557-130.jpg" },
+    { id:7, name:"Skeleton Bull T-Shirt (180gsm)", price:700, category:"tshirts", img:"https://i.ibb.co/SXq4G6Dp/IMG-20260827-211557-171.jpg" },
+    { id:8, name:"Skeleton Scorpion T-Shirt (180gsm)", price:700, category:"tshirts", img:"https://i.ibb.co/GvS6JLkS/IMG-20260827-211557-313.jpg" }
+  ];
+
+  const CATEGORIES = [
+    { key:"all", label:"All" },
+    { key:"tshirts", label:"T-Shirts" }
+  ];
+
+  const CART_KEY = "focusmood_cart_v1";
+
+  /* ---------------- State ---------------- */
+  let activeCategory = "all";
+  let cart = loadCart();
+
+  /* ---------------- Elements ---------------- */
+  const el = {
+    filters: document.getElementById("filters"),
+    grid: document.getElementById("grid"),
+    cartCount: document.getElementById("cartCount"),
+    cartFab: document.getElementById("cartFab"),
+    waFab: document.getElementById("waFab"),
+    overlay: document.getElementById("overlay"),
+    cartPanel: document.getElementById("cartPanel"),
+    closeCart: document.getElementById("closeCart"),
+    cartBody: document.getElementById("cartBody"),
+    cartTotal: document.getElementById("cartTotal"),
+    placeOrderBtn: document.getElementById("placeOrderBtn"),
+    checkoutPanel: document.getElementById("checkoutPanel"),
+    closeCheckout: document.getElementById("closeCheckout"),
+    orderForm: document.getElementById("orderForm"),
+    orderSummary: document.getElementById("orderSummary"),
+    grandTotalField: document.getElementById("grandTotalField"),
+    submitOrderBtn: document.getElementById("submitOrderBtn"),
+    formError: document.getElementById("formError"),
+    confirmPanel: document.getElementById("confirmPanel"),
+    closeConfirm: document.getElementById("closeConfirm")
+  };
+
+  el.waFab.href = "https://wa.me/" + SHOP.waNumber;
+  document.getElementById("confirmWaLink").href = "https://wa.me/" + SHOP.waNumber;
+
+  /* ---------------- Cart storage ---------------- */
+  function loadCart(){
+    try{
+      const raw = localStorage.getItem(CART_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){ return {}; }
+  }
+  function saveCart(){
+    try{ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }catch(e){}
+  }
+
+  function cartItemCount(){
+    return Object.values(cart).reduce((s,q)=>s+q, 0);
+  }
+  function cartLines(){
+    return Object.entries(cart)
+      .map(([id,qty])=>({ product: PRODUCTS.find(p=>p.id===Number(id)), qty }))
+      .filter(line=>line.product && line.qty > 0);
+  }
+  function cartTotal(){
+    return cartLines().reduce((s,l)=>s + l.product.price*l.qty, 0);
+  }
+
+  /* ---------------- Rendering: filters ---------------- */
+  function renderFilters(){
+    el.filters.innerHTML = "";
+    CATEGORIES.forEach(cat=>{
+      const btn = document.createElement("button");
+      btn.className = "filter-btn" + (cat.key===activeCategory ? " active" : "");
+      btn.textContent = cat.label;
+      btn.addEventListener("click", ()=>{
+        activeCategory = cat.key;
+        renderFilters();
+        renderGrid();
+      });
+      el.filters.appendChild(btn);
+    });
+  }
+
+  /* ---------------- Rendering: product grid ---------------- */
+  function renderGrid(){
+    const items = activeCategory === "all"
+      ? PRODUCTS
+      : PRODUCTS.filter(p=>p.category===activeCategory);
+
+    el.grid.innerHTML = "";
+    items.forEach(p=>{
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="card-media">
+          <img src="${p.img}" alt="${escapeHtml(p.name)}" loading="lazy">
+          <span class="price-tag mono">₹${p.price}</span>
+        </div>
+        <div class="card-body">
+          <span class="card-cat">T-Shirt · 180GSM</span>
+          <p class="card-name">${escapeHtml(p.name)}</p>
+          <button class="add-btn" data-id="${p.id}">Add to Cart</button>
+        </div>
+      `;
+      el.grid.appendChild(card);
+    });
+
+    el.grid.querySelectorAll(".add-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const id = Number(btn.dataset.id);
+        cart[id] = (cart[id] || 0) + 1;
+        saveCart();
+        updateCartCount();
+        btn.textContent = "Added ✓";
+        btn.classList.add("added");
+        setTimeout(()=>{
+          btn.textContent = "Add to Cart";
+          btn.classList.remove("added");
+        }, 900);
+      });
+    });
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement("div");
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  /* ---------------- Cart panel ---------------- */
+  function updateCartCount(){
+    const count = cartItemCount();
+    el.cartCount.textContent = count;
+  }
+
+  function renderCartPanel(){
+    const lines = cartLines();
+    if(lines.length === 0){
+      el.cartBody.innerHTML = `<p class="empty-note">Your cart is empty. Add a t-shirt to get started.</p>`;
+      el.placeOrderBtn.disabled = true;
+    }else{
+      el.cartBody.innerHTML = "";
+      lines.forEach(line=>{
+        const row = document.createElement("div");
+        row.className = "cart-item";
+        row.innerHTML = `
+          <img src="${line.product.img}" alt="${escapeHtml(line.product.name)}" loading="lazy">
+          <div class="cart-item-info">
+            <span class="cart-item-name">${escapeHtml(line.product.name)}</span>
+            <div class="qty-row">
+              <button class="qty-btn" data-action="dec" data-id="${line.product.id}">−</button>
+              <span class="qty-val">${line.qty}</span>
+              <button class="qty-btn" data-action="inc" data-id="${line.product.id}">+</button>
+              <button class="remove-link" data-action="remove" data-id="${line.product.id}">Remove</button>
+            </div>
+            <span class="cart-item-sub mono">₹${line.product.price*line.qty}</span>
+          </div>
+        `;
+        el.cartBody.appendChild(row);
+    
